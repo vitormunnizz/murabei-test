@@ -1,24 +1,13 @@
 import Link from "next/link";
+import { listBooks } from "@/lib/api";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Search, Plus } from "lucide-react";
 
-type Book = {
-  id: number;
-  title: string;
-  author: string;
-  biography?: string;
-};
-
-const BOOKS: Book[] = [
-  { id: 1, title: "Clean Code", author: "Robert C. Martin", biography: "Clean code practices." },
-  { id: 2, title: "The Pragmatic Programmer", author: "Andrew Hunt", biography: "Pragmatic mindset." },
-  { id: 3, title: "Design Patterns", author: "Erich Gamma", biography: "Classic design patterns." },
-  { id: 4, title: "Refactoring", author: "Martin Fowler", biography: "Safe refactoring techniques." },
-];
-
 export default async function Page() {
+  const books = await listBooks();
+
   return (
     <div>
       <header className="ml-10 flex gap-7">
@@ -57,7 +46,7 @@ export default async function Page() {
               </TableHeader>
 
               <TableBody>
-                {BOOKS.map((x) => (
+                {books.map((x) => (
                   <TableRow key={x.id}>
                     <TableCell>{x.id}</TableCell>
                     <TableCell>{x.title}</TableCell>
@@ -76,7 +65,7 @@ export default async function Page() {
                   </TableRow>
                 ))}
 
-                {BOOKS.length === 0 && (
+                {books.length === 0 && (
                   <TableRow>
                     <TableCell colSpan={4} className="py-12 text-center">
                       No books found.

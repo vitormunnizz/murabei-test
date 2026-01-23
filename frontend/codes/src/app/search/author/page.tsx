@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { listBooks } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -11,23 +12,17 @@ type Book = {
   author: string;
 };
 
-const BOOKS: Book[] = [
-  { id: 1, title: "Clean Code", author: "Robert C. Martin" },
-  { id: 2, title: "The Pragmatic Programmer", author: "Andrew Hunt" },
-  { id: 3, title: "Design Patterns", author: "Erich Gamma" },
-  { id: 4, title: "Refactoring", author: "Martin Fowler" },
-];
-
-export default async function Page({
+  export default async function Page({
   searchParams,
 }: {
   searchParams?: { author?: string };
 }) {
+  const books = await listBooks();
   const authorQuery = (searchParams?.author ?? "").trim();
   const authorQueryLower = authorQuery.toLowerCase();
 
   const results = authorQuery
-    ? BOOKS.filter((x) =>
+    ? books.filter((x) =>
         x.author.toLowerCase().includes(authorQueryLower)
       )
     : [];

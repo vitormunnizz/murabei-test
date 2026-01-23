@@ -1,33 +1,23 @@
 import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { listBooks } from "@/lib/api";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Search } from "lucide-react";
 
-type Book = {
-  id: number;
-  title: string;
-  author: string;
-};
-
-const BOOKS: Book[] = [
-  { id: 1, title: "Clean Code", author: "Robert C. Martin" },
-  { id: 2, title: "The Pragmatic Programmer", author: "Andrew Hunt" },
-  { id: 3, title: "Design Patterns", author: "Erich Gamma" },
-  { id: 4, title: "Refactoring", author: "Martin Fowler" },
-];
 
 export default async function Page({
   searchParams,
 }: {
   searchParams?: { title?: string };
 }) {
+  const books = await listBooks();
   const titleQuery = (searchParams?.title ?? "").trim();
   const titleQueryLower = titleQuery.toLowerCase();
 
   const results = titleQuery
-    ? BOOKS.filter((x) =>
+    ? books.filter((x) =>
         x.title.toLowerCase().includes(titleQueryLower)
       )
     : [];
