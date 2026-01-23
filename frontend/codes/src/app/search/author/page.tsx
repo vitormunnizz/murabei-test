@@ -21,23 +21,23 @@ const BOOKS: Book[] = [
 export default async function Page({
   searchParams,
 }: {
-  searchParams?: { title?: string };
+  searchParams?: { author?: string };
 }) {
-  const titleQuery = (searchParams?.title ?? "").trim();
-  const titleQueryLower = titleQuery.toLowerCase();
+  const authorQuery = (searchParams?.author ?? "").trim();
+  const authorQueryLower = authorQuery.toLowerCase();
 
-  const results = titleQuery
+  const results = authorQuery
     ? BOOKS.filter((x) =>
-        x.title.toLowerCase().includes(titleQueryLower)
+        x.author.toLowerCase().includes(authorQueryLower)
       )
     : [];
 
   return (
     <div className="space-y-6">
       <header className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">Buscar por título</h1>
+        <h1 className="text-2xl font-semibold">Search by title</h1>
         <Button asChild variant="secondary">
-          <Link href="/">Voltar</Link>
+          <Link href="/">Back</Link>
         </Button>
       </header>
 
@@ -46,24 +46,24 @@ export default async function Page({
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Search size={16} />
-              Digite parte do título e clique em buscar.
+              Type part of the title and click search.
             </CardTitle>
           </CardHeader>
 
           <CardContent className="space-y-4">
             <form method="GET" className="flex gap-2">
               <Input
-                name="title"
-                placeholder="Ex: clean, refactoring..."
-                defaultValue={titleQuery}
+                name="author"
+                placeholder="E.g.: Robert, Andrew..."
+                defaultValue={authorQuery}
               />
-              <Button type="submit">Buscar</Button>
+              <Button type="submit">Search</Button>
             </form>
 
-            {titleQuery && (
+            {authorQuery && (
               <div className="text-sm text-muted-foreground">
-                Resultado para:{" "}
-                <span className="font-medium">{titleQuery}</span>
+                Results for:{" "}
+                <span className="font-medium">{authorQuery}</span>
               </div>
             )}
 
@@ -71,9 +71,9 @@ export default async function Page({
               <TableHeader>
                 <TableRow className="font-medium">
                   <TableHead>ID</TableHead>
-                  <TableHead>Título</TableHead>
-                  <TableHead>Autor</TableHead>
-                  <TableHead className="text-right">Ações</TableHead>
+                  <TableHead>Title</TableHead>
+                  <TableHead>Author</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
 
@@ -86,21 +86,21 @@ export default async function Page({
                     <TableCell className="text-right">
                       <div className="inline-flex gap-3">
                         <Button asChild size="sm" variant="secondary">
-                          <Link href={`/books/${x.id}`}>Detalhes</Link>
+                          <Link href={`/books/${x.id}`}>Details</Link>
                         </Button>
 
                         <Button asChild size="sm" variant="destructive">
-                          <Link href={`/delete/${x.id}`}>Deletar</Link>
+                          <Link href={`/delete/${x.id}`}>Delete</Link>
                         </Button>
                       </div>
                     </TableCell>
                   </TableRow>
                 ))}
 
-                {titleQuery && results.length === 0 && (
+                {authorQuery && results.length === 0 && (
                   <TableRow>
                     <TableCell colSpan={4} className="py-12 text-center text-muted-foreground">
-                      Nenhum livro encontrado.
+                      No books found.
                     </TableCell>
                   </TableRow>
                 )}
