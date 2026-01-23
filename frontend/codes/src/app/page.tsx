@@ -34,14 +34,14 @@ export default async function Page() {
         </Button>
 
         <Button asChild className="bg-red-600 hover:bg-blue-700 rounded-t-lg rounded-b-none">
-          <Link href="/search/title" className="flex items-center gap-2">
+          <Link href="/search/author" className="flex items-center gap-2">
             <Search size={18} />
             Buscar por autor
           </Link>
         </Button>
 
         <Button asChild className="bg-red-600 hover:bg-blue-700 rounded-t-lg rounded-b-none">
-          <Link href="/search/title" className="flex items-center gap-2">
+          <Link href="/search/create" className="flex items-center gap-2">
             <Plus size={18} />
             Criar livro
           </Link>
