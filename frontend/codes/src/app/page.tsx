@@ -1,101 +1,98 @@
-import Image from "next/image";
+import Link from "next/link";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Search, Plus } from "lucide-react"
 
-export default function Home() {
+// ✅ Server Component (sem "use client")
+
+type Book = {
+  id: number;
+  title: string;
+  author: string;
+  biography?: string;
+};
+
+const BOOKS: Book[] = [
+  { id: 1, title: "Clean Code", author: "Robert C. Martin", biography: "Práticas de código limpo." },
+  { id: 2, title: "The Pragmatic Programmer", author: "Andrew Hunt", biography: "Mentalidade pragmática." },
+  { id: 3, title: "Design Patterns", author: "Erich Gamma", biography: "Padrões clássicos de projeto." },
+  { id: 4, title: "Refactoring", author: "Martin Fowler", biography: "Refatoração com segurança." },
+];
+
+export default async function Page() {
+
   return (
-    <div className="grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20 font-[family-name:var(--font-geist-sans)]">
-      <main className="flex flex-col gap-8 row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="https://nextjs.org/icons/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="list-inside list-decimal text-sm text-center sm:text-left font-[family-name:var(--font-geist-mono)]">
-          <li className="mb-2">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] px-1 py-0.5 rounded font-semibold">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li>Save and see your changes instantly.</li>
-        </ol>
+    <div>
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="https://nextjs.org/icons/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:min-w-44"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
-        </div>
+      <header className="ml-10 flex gap-7">
+        <Button asChild className="bg-red-600 hover:bg-blue-700 rounded-t-lg rounded-b-none">
+          <Link href="/search/title" className="flex items-center gap-2">
+            <Search size={18} />
+            Buscar por título
+          </Link>
+        </Button>
+
+        <Button asChild className="bg-red-600 hover:bg-blue-700 rounded-t-lg rounded-b-none">
+          <Link href="/search/title" className="flex items-center gap-2">
+            <Search size={18} />
+            Buscar por autor
+          </Link>
+        </Button>
+
+        <Button asChild className="bg-red-600 hover:bg-blue-700 rounded-t-lg rounded-b-none">
+          <Link href="/search/title" className="flex items-center gap-2">
+            <Plus size={18} />
+            Criar livro
+          </Link>
+        </Button>
+
+      </header>
+
+      <main>
+        <Card>
+          <CardContent>
+            <Table>
+              <TableHeader>
+                <TableRow className="font-medium">
+                  <TableHead>ID</TableHead>
+                  <TableHead>Título</TableHead>
+                  <TableHead>Autor</TableHead>
+                </TableRow>
+              </TableHeader>
+
+              <TableBody>
+                {BOOKS.map((x) => (
+                  <TableRow key={x.id}>
+                    <TableCell>{x.id}</TableCell>
+                    <TableCell>{x.title}</TableCell>
+                    <TableCell>{x.author}</TableCell>
+                    <TableCell className="text-right">
+                      <div className="inline-flex gap-3">
+                        <Button variant="secondary" className="text-xs">
+                          <Link href={`/books/${x.id}`}>Detalhes</Link>
+                        </Button>
+
+                        <Button variant="destructive" className="text-xs">
+                          <Link href={`/delete/${x.id}`}>Deletar</Link>
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+
+                {BOOKS.length === 0 && (
+                  <TableRow>
+                    <TableCell colSpan={4} className="py-12 text-center">
+                      Nenhum livro cadastrado.
+                    </TableCell>
+                  </TableRow>
+                )}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
       </main>
-      <footer className="row-start-3 flex gap-6 flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="https://nextjs.org/icons/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="https://nextjs.org/icons/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="https://nextjs.org/icons/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
     </div>
   );
 }
