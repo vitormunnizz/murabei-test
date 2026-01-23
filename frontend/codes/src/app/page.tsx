@@ -2,9 +2,7 @@ import Link from "next/link";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Search, Plus } from "lucide-react"
-
-// ✅ Server Component (sem "use client")
+import { Search, Plus } from "lucide-react";
 
 type Book = {
   id: number;
@@ -14,39 +12,36 @@ type Book = {
 };
 
 const BOOKS: Book[] = [
-  { id: 1, title: "Clean Code", author: "Robert C. Martin", biography: "Práticas de código limpo." },
-  { id: 2, title: "The Pragmatic Programmer", author: "Andrew Hunt", biography: "Mentalidade pragmática." },
-  { id: 3, title: "Design Patterns", author: "Erich Gamma", biography: "Padrões clássicos de projeto." },
-  { id: 4, title: "Refactoring", author: "Martin Fowler", biography: "Refatoração com segurança." },
+  { id: 1, title: "Clean Code", author: "Robert C. Martin", biography: "Clean code practices." },
+  { id: 2, title: "The Pragmatic Programmer", author: "Andrew Hunt", biography: "Pragmatic mindset." },
+  { id: 3, title: "Design Patterns", author: "Erich Gamma", biography: "Classic design patterns." },
+  { id: 4, title: "Refactoring", author: "Martin Fowler", biography: "Safe refactoring techniques." },
 ];
 
 export default async function Page() {
-
   return (
     <div>
-
       <header className="ml-10 flex gap-7">
         <Button asChild className="bg-red-600 hover:bg-blue-700 rounded-t-lg rounded-b-none">
           <Link href="/search/title" className="flex items-center gap-2">
             <Search size={18} />
-            Buscar por título
+            Search by title
           </Link>
         </Button>
 
         <Button asChild className="bg-red-600 hover:bg-blue-700 rounded-t-lg rounded-b-none">
           <Link href="/search/author" className="flex items-center gap-2">
             <Search size={18} />
-            Buscar por autor
+            Search by author
           </Link>
         </Button>
 
         <Button asChild className="bg-red-600 hover:bg-blue-700 rounded-t-lg rounded-b-none">
           <Link href="/search/create" className="flex items-center gap-2">
             <Plus size={18} />
-            Criar livro
+            Create book
           </Link>
         </Button>
-
       </header>
 
       <main>
@@ -56,8 +51,8 @@ export default async function Page() {
               <TableHeader>
                 <TableRow className="font-medium">
                   <TableHead>ID</TableHead>
-                  <TableHead>Título</TableHead>
-                  <TableHead>Autor</TableHead>
+                  <TableHead>Title</TableHead>
+                  <TableHead>Author</TableHead>
                 </TableRow>
               </TableHeader>
 
@@ -69,12 +64,12 @@ export default async function Page() {
                     <TableCell>{x.author}</TableCell>
                     <TableCell className="text-right">
                       <div className="inline-flex gap-3">
-                        <Button variant="secondary" className="text-xs">
-                          <Link href={`/books/${x.id}`}>Detalhes</Link>
+                        <Button className="text-xs" variant="secondary">
+                          <Link href={`/books/${x.id}`}>Details</Link>
                         </Button>
 
-                        <Button variant="destructive" className="text-xs">
-                          <Link href={`/delete/${x.id}`}>Deletar</Link>
+                        <Button className="text-xs" variant="destructive">
+                          <Link href={`/delete/${x.id}`}>Delete</Link>
                         </Button>
                       </div>
                     </TableCell>
@@ -84,7 +79,7 @@ export default async function Page() {
                 {BOOKS.length === 0 && (
                   <TableRow>
                     <TableCell colSpan={4} className="py-12 text-center">
-                      Nenhum livro cadastrado.
+                      No books found.
                     </TableCell>
                   </TableRow>
                 )}
