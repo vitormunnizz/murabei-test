@@ -261,15 +261,3 @@ def create_new_book(book_data):
 #     return jsonify(book_list)
 
 # # GET /api/v1/authors
-
-@app.route('/api/v1/books/<int:book_id>', methods=['DELETE'])
-def delete_book(book_id):
-    conn = sqlite3.connect('db.sqlite')
-    cursor = conn.cursor()
-
-    cursor.execute('DELETE FROM book WHERE id = ?;', (book_id,))
-    conn.commit()
-
-    conn.close()
-
-    return jsonify({'message': 'Book deleted successfully'}), 200

@@ -5,10 +5,11 @@ export type Book = {
   biography?: string;
 };
 
-const API_BASE = process.env.NEXT_APP_API_URL;
+const API_BASE =
+  process.env.NEXT_PUBLIC_API_URL ??
+  process.env.NEXT_APP_API_URL;
 
 export async function listBooks(): Promise<Book[]> {
-  
   const response = await fetch(`${API_BASE}/api/v1/books`);
 
   if (!response.ok) {
@@ -35,18 +36,6 @@ export async function createBook(book: {
       publisher: "",
       synopsis: "",
     }),
-  });
-
-  if (!response.ok) {
-    throw new Error(`API error ${response.status}`);
-  }
-
-  return response.json();
-}
-
-export async function deleteBook(id: number) {
-  const response = await fetch(`${API_BASE}/api/v1/books/${id}`, {
-    method: "DELETE",
   });
 
   if (!response.ok) {
