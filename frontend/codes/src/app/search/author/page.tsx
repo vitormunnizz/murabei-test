@@ -12,7 +12,7 @@ type Book = {
   author: string;
 };
 
-  export default async function Page({
+export default async function Page({
   searchParams,
 }: {
   searchParams?: { author?: string };
@@ -23,8 +23,8 @@ type Book = {
 
   const results = authorQuery
     ? books.filter((x) =>
-        x.author.toLowerCase().includes(authorQueryLower)
-      )
+      x.author.toLowerCase().includes(authorQueryLower)
+    )
     : [];
 
   return (
@@ -79,15 +79,9 @@ type Book = {
                     <TableCell>{x.title}</TableCell>
                     <TableCell>{x.author}</TableCell>
                     <TableCell className="text-right">
-                      <div className="inline-flex gap-3">
-                        <Button asChild size="sm" variant="secondary">
-                          <Link href={`/books/${x.id}`}>Details</Link>
-                        </Button>
-
-                        <Button asChild size="sm" variant="destructive">
-                          <Link href={`/delete/${x.id}`}>Delete</Link>
-                        </Button>
-                      </div>
+                      <Button className="text-xs" variant="destructive">
+                        <Link href={`/delete/${x.id}`}>Delete</Link>
+                      </Button>
                     </TableCell>
                   </TableRow>
                 ))}

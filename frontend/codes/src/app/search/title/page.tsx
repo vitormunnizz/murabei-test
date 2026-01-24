@@ -18,8 +18,8 @@ export default async function Page({
 
   const results = titleQuery
     ? books.filter((x) =>
-        x.title.toLowerCase().includes(titleQueryLower)
-      )
+      x.title.toLowerCase().includes(titleQueryLower)
+    )
     : [];
 
   return (
@@ -74,15 +74,9 @@ export default async function Page({
                     <TableCell>{x.title}</TableCell>
                     <TableCell>{x.author}</TableCell>
                     <TableCell className="text-right">
-                      <div className="inline-flex gap-3">
-                        <Button asChild size="sm" variant="secondary">
-                          <Link href={`/books/${x.id}`}>Details</Link>
-                        </Button>
-
-                        <Button asChild size="sm" variant="destructive">
-                          <Link href={`/delete/${x.id}`}>Delete</Link>
-                        </Button>
-                      </div>
+                      <Button className="text-xs" variant="destructive">
+                        <Link href={`/delete/${x.id}`}>Delete</Link>
+                      </Button>
                     </TableCell>
                   </TableRow>
                 ))}
