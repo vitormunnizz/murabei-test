@@ -6,7 +6,14 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
-export default async function Page() {
+type Props = {
+  searchParams?: { page?: string; limit?: string };
+};
+
+export default async function Page({ searchParams }: Props) {
+  const page = Math.max(1, Number(searchParams?.page ?? "1") || 1);
+  const limit = Math.max(1, Number(searchParams?.limit ?? "10") || 10);
+
   async function onCreate(formData: FormData) {
     "use server";
 
@@ -14,13 +21,11 @@ export default async function Page() {
     const author = String(formData.get("author") ?? "").trim();
     const biography = String(formData.get("biography") ?? "").trim();
 
-    if (!title || !author) {
-      return;
-    }
+    if (!title || !author) return;
 
     await createBook({ title, author, biography });
 
-    redirect("/");
+    redirect(`/?page=${page}&limit=${limit}`);
   }
 
   return (
@@ -29,7 +34,7 @@ export default async function Page() {
         <h1 className="text-2xl font-semibold">Create book</h1>
 
         <Button asChild variant="secondary">
-          <Link href="/">Back</Link>
+          <Link href={`/?page=${page}&limit=${limit}`}>Back</Link>
         </Button>
       </header>
 
@@ -52,7 +57,10 @@ export default async function Page() {
 
             <div className="grid gap-2">
               <Label className="text-sm font-medium">Biography</Label>
-              <Input name="biography" placeholder="Short author biography (optional)" />
+              <Input
+                name="biography"
+                placeholder="Short author biography (optional)"
+              />
             </div>
 
             <Button type="submit">Create</Button>

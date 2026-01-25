@@ -3,24 +3,39 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { listBooks } from "@/services/api";
 import { Input } from "@/components/ui/input";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { Search } from "lucide-react";
 
+import DeleteBookForm from "@/components/DeleteBookForm";
+import PaginationControls from "@/components/PaginationControls";
 
 export default async function Page({
   searchParams,
 }: {
-  searchParams?: { title?: string };
+  searchParams?: { title?: string; page?: string; limit?: string };
 }) {
-  const books = await listBooks();
   const titleQuery = (searchParams?.title ?? "").trim();
   const titleQueryLower = titleQuery.toLowerCase();
 
+  const page = Math.max(1, Number(searchParams?.page ?? "1") || 1);
+  const limit = Math.max(1, Number(searchParams?.limit ?? "10") || 10);
+
+  const { items: books, total } = await listBooks(page, limit);
+
   const results = titleQuery
-    ? books.filter((x) =>
-      x.title.toLowerCase().includes(titleQueryLower)
-    )
+    ? books.filter((x) => x.title.toLowerCase().includes(titleQueryLower))
     : [];
+
+  const redirectTo = `/search/title?title=${encodeURIComponent(
+    titleQuery
+  )}&page=${page}&limit=${limit}`;
 
   return (
     <>
@@ -47,13 +62,14 @@ export default async function Page({
                 placeholder="E.g.: clean, refactoring..."
                 defaultValue={titleQuery}
               />
+              <input type="hidden" name="page" value="1" />
+              <input type="hidden" name="limit" value={String(limit)} />
               <Button type="submit">Search</Button>
             </form>
 
             {titleQuery && (
               <div className="text-sm text-muted-foreground">
-                Results for:{" "}
-                <span className="font-medium">{titleQuery}</span>
+                Results for: <span className="font-medium">{titleQuery}</span>
               </div>
             )}
 
@@ -74,22 +90,30 @@ export default async function Page({
                     <TableCell>{x.title}</TableCell>
                     <TableCell>{x.author}</TableCell>
                     <TableCell className="text-right">
-                      <Button className="text-xs" variant="destructive">
-                        <Link href={`/delete/${x.id}`}>Delete</Link>
-                      </Button>
+                      <DeleteBookForm id={x.id} redirectTo={redirectTo} />
                     </TableCell>
                   </TableRow>
                 ))}
 
                 {titleQuery && results.length === 0 && (
                   <TableRow>
-                    <TableCell colSpan={4} className="py-12 text-center text-muted-foreground">
+                    <TableCell
+                      colSpan={4}
+                      className="py-12 text-center text-muted-foreground"
+                    >
                       No books found.
                     </TableCell>
                   </TableRow>
                 )}
               </TableBody>
             </Table>
+
+            <PaginationControls
+              page={page}
+              limit={limit}
+              total={total}
+              basePath={`/search/title?title=${encodeURIComponent(titleQuery)}`}
+            />
           </CardContent>
         </Card>
       </main>
