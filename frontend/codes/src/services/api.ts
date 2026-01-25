@@ -1,3 +1,7 @@
+const API_BASE =
+  process.env.NEXT_PUBLIC_API_URL ??
+  process.env.NEXT_APP_API_URL;
+
 export type Book = {
   id: number;
   title: string;
@@ -5,19 +9,14 @@ export type Book = {
   biography?: string;
 };
 
-const API_BASE =
-  process.env.NEXT_PUBLIC_API_URL ??
-  process.env.NEXT_APP_API_URL;
+export type BooksResponse = { items: Book[]; total: number };
 
-export async function listBooks(page = 1, limit = 10): Promise<Book[]> {
-  const res = await fetch(
-    `${API_BASE}/api/v1/books?page=${page}&limit=${limit}`,
-    { cache: "no-store" }
-  );
-
+export async function listBooks(page = 1, limit = 10): Promise<BooksResponse> {
+  const res = await fetch(`${API_BASE}/api/v1/books?page=${page}&limit=${limit}`, {
+    cache: "no-store",
+  });
   if (!res.ok) throw new Error("Failed to fetch books");
-
-  return res.json(); // ← garante array
+  return res.json();
 }
 
 export async function createBook(book: {

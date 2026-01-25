@@ -230,33 +230,6 @@ def create_new_book(book_data):
     # Return a message to the user
     return {'message': 'Book created successfully.'}, 201
 
-@app.route("/api/v1/books/<int:book_id>", methods=["DELETE"])
-def delete_book(book_id):
-    conn = sqlite3.connect("db.sqlite")
-    cursor = conn.cursor()
-
-    # verifica se existe
-    cursor.execute("SELECT id FROM book WHERE id = ?;", (book_id,))
-    row = cursor.fetchone()
-    if row is None:
-        conn.close()
-        return jsonify({"error": "Book not found"}), 404
-
-    cursor.execute("DELETE FROM book WHERE id = ?;", (book_id,))
-    conn.commit()
-    conn.close()
-
-    return jsonify({"message": "Book deleted successfully"}), 200
-
-# logo no começo, depois de importar sqlite3
-def fix_null_ids():
-    conn = sqlite3.connect("db.sqlite")
-    cur = conn.cursor()
-    cur.execute("UPDATE book SET id = rowid WHERE id IS NULL;")
-    conn.commit()
-    conn.close()
-
-fix_null_ids()
 
 # # GET /api/v1/books
 # @app.route("/api/v1/books", methods=["GET"])
@@ -288,3 +261,56 @@ fix_null_ids()
 #     return jsonify(book_list)
 
 # # GET /api/v1/authors
+
+@app.route("/api/v1/books/<int:book_id>", methods=["DELETE"])
+def delete_book(book_id):
+    conn = sqlite3.connect("db.sqlite")
+    cursor = conn.cursor()
+
+    # verifica se existe
+    cursor.execute("SELECT id FROM book WHERE id = ?;", (book_id,))
+    row = cursor.fetchone()
+    if row is None:
+        conn.close()
+        return jsonify({"error": "Book not found"}), 404
+
+    cursor.execute("DELETE FROM book WHERE id = ?;", (book_id,))
+    conn.commit()
+    conn.close()
+
+    return jsonify({"message": "Book deleted successfully"}), 200
+
+# logo no começo, depois de importar sqlite3
+def fix_null_ids():
+    conn = sqlite3.connect("db.sqlite")
+    cur = conn.cursor()
+    cur.execute("UPDATE book SET id = rowid WHERE id IS NULL;")
+    conn.commit()
+    conn.close()
+
+@app.route("/api/v1/books", methods=["GET"])
+def list_books():
+    page = int(request.args.get("page", 1))
+    limit = int(request.args.get("limit", 10))
+    if page < 1: page = 1
+    if limit < 1: limit = 10
+
+    offset = (page - 1) * limit
+
+    conn = sqlite3.connect("db.sqlite")
+    cur = conn.cursor()
+
+    cur.execute("SELECT COUNT(*) FROM book")
+    total = cur.fetchone()[0]
+
+    cur.execute(
+        "SELECT id, title, author FROM book ORDER BY id LIMIT ? OFFSET ?",
+        (limit, offset),
+    )
+    rows = cur.fetchall()
+    conn.close()
+
+    items = [{"id": r[0], "title": r[1], "author": r[2]} for r in rows]
+    return jsonify({"items": items, "total": total})
+
+fix_null_ids()
