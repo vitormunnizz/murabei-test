@@ -10,7 +10,7 @@ const API_BASE =
   process.env.NEXT_APP_API_URL;
 
 export async function listBooks(): Promise<Book[]> {
-  const response = await fetch(`${API_BASE}/api/v1/books`);
+  const response = await fetch(`${API_BASE}/api/v1/books`, {cache: 'no-store'});
 
   if (!response.ok) {
     throw new Error(`API error ${response.status}`);
