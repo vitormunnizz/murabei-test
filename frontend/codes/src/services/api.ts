@@ -9,14 +9,15 @@ const API_BASE =
   process.env.NEXT_PUBLIC_API_URL ??
   process.env.NEXT_APP_API_URL;
 
-export async function listBooks(): Promise<Book[]> {
-  const response = await fetch(`${API_BASE}/api/v1/books`, {cache: 'no-store'});
+export async function listBooks(page = 1, limit = 10): Promise<Book[]> {
+  const res = await fetch(
+    `${API_BASE}/api/v1/books?page=${page}&limit=${limit}`,
+    { cache: "no-store" }
+  );
 
-  if (!response.ok) {
-    throw new Error(`API error ${response.status}`);
-  }
+  if (!res.ok) throw new Error("Failed to fetch books");
 
-  return response.json();
+  return res.json(); // ← garante array
 }
 
 export async function createBook(book: {

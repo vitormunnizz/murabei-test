@@ -248,6 +248,15 @@ def delete_book(book_id):
 
     return jsonify({"message": "Book deleted successfully"}), 200
 
+# logo no começo, depois de importar sqlite3
+def fix_null_ids():
+    conn = sqlite3.connect("db.sqlite")
+    cur = conn.cursor()
+    cur.execute("UPDATE book SET id = rowid WHERE id IS NULL;")
+    conn.commit()
+    conn.close()
+
+fix_null_ids()
 
 # # GET /api/v1/books
 # @app.route("/api/v1/books", methods=["GET"])
