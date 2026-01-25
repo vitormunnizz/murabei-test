@@ -1,11 +1,9 @@
-import json
 import sqlite3
 from flask import Flask, jsonify, request
 from flask_cors import CORS
 
 app = Flask(__name__)
 CORS(app)
-
 
 # =========================
 # Utils
@@ -16,14 +14,16 @@ def get_connection():
 
 
 def fix_null_ids():
+    """
+    Corrige registros antigos que possam ter id NULL, atribuindo ids sequenciais
+    (usando o maior id existente + 1, +2, ...)
+    """
     conn = get_connection()
     cur = conn.cursor()
 
-    # pega o maior id existente (ignorando NULL)
     cur.execute("SELECT COALESCE(MAX(id), 0) FROM book WHERE id IS NOT NULL;")
     max_id = cur.fetchone()[0] or 0
 
-    # encontra registros com id NULL e atribui ids novos sequenciais
     cur.execute("SELECT rowid FROM book WHERE id IS NULL;")
     rows = cur.fetchall()
 
@@ -36,13 +36,43 @@ def fix_null_ids():
 
 
 def next_book_id(cur):
+    """
+    Gera o próximo id manualmente (porque a tabela book não autoincrementa id).
+    """
     cur.execute("SELECT COALESCE(MAX(id), 0) + 1 FROM book WHERE id IS NOT NULL;")
     return cur.fetchone()[0]
 
 
+def row_to_book_basic(row):
+    """
+    Mapeia a linha de (id, title, author, author_bio) -> dict esperado pelo FE.
+    """
+    return {
+        "id": row[0],
+        "title": row[1],
+        "author": row[2],
+        "biography": row[3],
+    }
+
+
+def row_to_book_legacy_full(row):
+    """
+    Mantém exatamente o formato legacy que você já tinha em get_books_by_author_name.
+    Aqui assumimos que SELECT * FROM book mantém os índices esperados pelo seu código.
+    """
+    return {
+        "id": row[0],
+        "title": row[1],
+        "author": row[2],
+        "biography": row[4],
+        "authors": row[5],
+        "publisher": row[12],
+        "synopsis": row[21],
+    }
+
+
 # Corrige ids ao subir o app
 fix_null_ids()
-
 
 # =========================
 # Health
@@ -52,12 +82,13 @@ fix_null_ids()
 def hello_world():
     return "Hello, World!"
 
-
 # =========================
-# Books
+# Books (principal)
 # =========================
 
 # GET /api/v1/books?page=1&limit=10  (aceita também page_size)
+# Retorna: { items: [...], total: N }
+# Obs: mais antigos primeiro => ORDER BY id (ASC)
 @app.route("/api/v1/books", methods=["GET"])
 def list_books():
     page = request.args.get("page", default=1, type=int)
@@ -77,11 +108,9 @@ def list_books():
     conn = get_connection()
     cur = conn.cursor()
 
-    # total sem LIMIT
     cur.execute("SELECT COUNT(*) FROM book;")
     total = cur.fetchone()[0]
 
-    # página atual
     cur.execute(
         """
         SELECT id, title, author, author_bio
@@ -94,16 +123,12 @@ def list_books():
     rows = cur.fetchall()
     conn.close()
 
-    items = [
-        {"id": r[0], "title": r[1], "author": r[2], "biography": r[3]}
-        for r in rows
-    ]
-
+    items = [row_to_book_basic(r) for r in rows]
     return jsonify({"items": items, "total": total})
 
 
 # POST /api/v1/books
-# Payload esperado do seu front atual:
+# Payload esperado do FE atual:
 # { "title": "...", "author": "...", "biography": "..." }
 @app.route("/api/v1/books", methods=["POST"])
 def create_book():
@@ -119,7 +144,6 @@ def create_book():
     conn = get_connection()
     cur = conn.cursor()
 
-    # gera id manualmente (porque a tabela não autoincrementa)
     book_id = next_book_id(cur)
 
     cur.execute(
@@ -155,7 +179,51 @@ def delete_book(book_id):
 
 
 # =========================
-# Legacy endpoints (mantidos do seu código, mas corrigidos onde tinha bug de nome)
+# Search (novo)
+# =========================
+
+# GET /api/v1/books/search?field=title&q=abc
+# Retorna todos os matches: { items, total }
+# Obs: mais antigos primeiro => ORDER BY id (ASC)
+@app.route("/api/v1/books/search", methods=["GET"])
+def search_books():
+    field = (request.args.get("field") or "title").strip().lower()
+    q = (request.args.get("q") or "").strip()
+
+    if field not in ("title", "author"):
+        return jsonify({"error": "field must be 'title' or 'author'"}), 400
+
+    if not q:
+        return jsonify({"items": [], "total": 0})
+
+    like = f"%{q}%"
+
+    conn = get_connection()
+    cur = conn.cursor()
+
+    # total
+    cur.execute(f"SELECT COUNT(*) FROM book WHERE {field} LIKE ?;", (like,))
+    total = cur.fetchone()[0]
+
+    # items (todos)
+    cur.execute(
+        f"""
+        SELECT id, title, author, author_bio
+        FROM book
+        WHERE {field} LIKE ?
+        ORDER BY id;
+        """,
+        (like,),
+    )
+    rows = cur.fetchall()
+    conn.close()
+
+    items = [row_to_book_basic(r) for r in rows]
+    return jsonify({"items": items, "total": total})
+
+
+# =========================
+# Legacy endpoints (mantidos)
 # =========================
 
 @app.route("/api/v1/books/author/<author_slug>", methods=["GET"])
@@ -179,7 +247,7 @@ def get_all_authors():
 
 
 # =========================
-# Legacy helpers (reaproveitados)
+# Legacy helpers
 # =========================
 
 def get_authors():
@@ -205,20 +273,8 @@ def get_books_by_author_name(author_slug):
     books = cur.fetchall()
     conn.close()
 
-    book_list = []
-    for b in books:
-        book_list.append(
-            {
-                "id": b[0],
-                "title": b[1],
-                "author": b[2],
-                "biography": b[4],
-                "authors": b[5],
-                "publisher": b[12],
-                "synopsis": b[21],
-            }
-        )
-    return book_list
+    # mantém o formato legacy original
+    return [row_to_book_legacy_full(b) for b in books]
 
 
 def get_books_subjects():
@@ -257,44 +313,3 @@ def get_books_by_subject_slug(subject):
             }
         )
     return book_list
-
-@app.route("/api/v1/books/search", methods=["GET"])
-def search_books():
-    field = (request.args.get("field") or "title").strip().lower()
-    q = (request.args.get("q") or "").strip()
-
-    if field not in ("title", "author"):
-        return jsonify({"error": "field must be 'title' or 'author'"}), 400
-
-    # se query vazia, retorna vazio (pra não listar tudo)
-    if not q:
-        return jsonify({"items": [], "total": 0})
-
-    like = f"%{q}%"
-
-    conn = get_connection()
-    cur = conn.cursor()
-
-    # total
-    cur.execute(f"SELECT COUNT(*) FROM book WHERE {field} LIKE ?;", (like,))
-    total = cur.fetchone()[0]
-
-    # items (todos)
-    cur.execute(
-        f"""
-        SELECT id, title, author, author_bio
-        FROM book
-        WHERE {field} LIKE ?
-        ORDER BY id;
-        """,
-        (like,),
-    )
-    rows = cur.fetchall()
-    conn.close()
-
-    items = [
-        {"id": r[0], "title": r[1], "author": r[2], "biography": r[3]}
-        for r in rows
-    ]
-
-    return jsonify({"items": items, "total": total})
