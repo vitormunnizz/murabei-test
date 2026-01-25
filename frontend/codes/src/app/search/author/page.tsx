@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { listBooks } from "@/services/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -14,37 +13,27 @@ import {
 import { Search } from "lucide-react";
 
 import DeleteBookForm from "@/components/DeleteBookForm";
-import PaginationControls from "@/components/PaginationControls";
+import { searchBooks } from "@/services/api";
 
 export default async function Page({
   searchParams,
 }: {
-  searchParams?: { author?: string; page?: string; limit?: string };
+  searchParams?: { author?: string };
 }) {
   const authorQuery = (searchParams?.author ?? "").trim();
-  const authorQueryLower = authorQuery.toLowerCase();
 
-  const page = Math.max(1, Number(searchParams?.page ?? "1") || 1);
-  const limit = Math.max(1, Number(searchParams?.limit ?? "10") || 10);
+  const { items: results, total } = authorQuery
+    ? await searchBooks("author", authorQuery)
+    : { items: [], total: 0 };
 
-  const { items: books, total } = await listBooks(page, limit);
-
-  const results = authorQuery
-    ? books.filter((x) => x.author.toLowerCase().includes(authorQueryLower))
-    : [];
-
-  const redirectTo = `/search/author?author=${encodeURIComponent(
-    authorQuery
-  )}&page=${page}&limit=${limit}`;
-
-  const basePath = `/search/author?author=${encodeURIComponent(authorQuery)}`;
+  const redirectTo = `/search/author?author=${encodeURIComponent(authorQuery)}`;
 
   return (
     <>
       <header className="flex items-center justify-between">
         <h1 className="text-2xl font-semibold">Search by author</h1>
         <Button asChild variant="secondary">
-          <Link href={`/?page=${page}&limit=${limit}`}>Back</Link>
+          <Link href="/">Back</Link>
         </Button>
       </header>
 
@@ -64,14 +53,13 @@ export default async function Page({
                 placeholder="E.g.: Robert, Andrew..."
                 defaultValue={authorQuery}
               />
-              <input type="hidden" name="page" value="1" />
-              <input type="hidden" name="limit" value={String(limit)} />
               <Button type="submit">Search</Button>
             </form>
 
             {authorQuery && (
               <div className="text-sm text-muted-foreground">
-                Results for: <span className="font-medium">{authorQuery}</span>
+                Results for: <span className="font-medium">{authorQuery}</span>{" "}
+                <span className="ml-2">({total})</span>
               </div>
             )}
 
@@ -109,13 +97,6 @@ export default async function Page({
                 )}
               </TableBody>
             </Table>
-
-            <PaginationControls
-              page={page}
-              limit={limit}
-              total={total}
-              basePath={basePath}
-            />
           </CardContent>
         </Card>
       </main>
