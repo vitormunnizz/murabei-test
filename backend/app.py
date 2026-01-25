@@ -1,23 +1,17 @@
 import sqlite3
 from flask import Flask, jsonify, request
 from flask_cors import CORS
+import os
 
 app = Flask(__name__)
 CORS(app)
 
-# =========================
-# Utils
-# =========================
-
 def get_connection():
-    return sqlite3.connect("db.sqlite")
+    return sqlite3.connect(os.environ.get("DB_PATH", "db.sqlite"))
 
 
 def fix_null_ids():
-    """
-    Corrige registros antigos que possam ter id NULL, atribuindo ids sequenciais
-    (usando o maior id existente + 1, +2, ...)
-    """
+
     conn = get_connection()
     cur = conn.cursor()
 
@@ -36,9 +30,6 @@ def fix_null_ids():
 
 
 def next_book_id(cur):
-    """
-    Gera o próximo id manualmente (porque a tabela book não autoincrementa id).
-    """
     cur.execute("SELECT COALESCE(MAX(id), 0) + 1 FROM book WHERE id IS NOT NULL;")
     return cur.fetchone()[0]
 
@@ -56,10 +47,7 @@ def row_to_book_basic(row):
 
 
 def row_to_book_legacy_full(row):
-    """
-    Mantém exatamente o formato legacy que você já tinha em get_books_by_author_name.
-    Aqui assumimos que SELECT * FROM book mantém os índices esperados pelo seu código.
-    """
+
     return {
         "id": row[0],
         "title": row[1],
@@ -74,21 +62,10 @@ def row_to_book_legacy_full(row):
 # Corrige ids ao subir o app
 fix_null_ids()
 
-# =========================
-# Health
-# =========================
-
 @app.route("/", methods=["GET"])
 def hello_world():
     return "Hello, World!"
 
-# =========================
-# Books (principal)
-# =========================
-
-# GET /api/v1/books?page=1&limit=10  (aceita também page_size)
-# Retorna: { items: [...], total: N }
-# Obs: mais antigos primeiro => ORDER BY id (ASC)
 @app.route("/api/v1/books", methods=["GET"])
 def list_books():
     page = request.args.get("page", default=1, type=int)
@@ -126,10 +103,6 @@ def list_books():
     items = [row_to_book_basic(r) for r in rows]
     return jsonify({"items": items, "total": total})
 
-
-# POST /api/v1/books
-# Payload esperado do FE atual:
-# { "title": "...", "author": "...", "biography": "..." }
 @app.route("/api/v1/books", methods=["POST"])
 def create_book():
     book_data = request.get_json(force=True)
@@ -177,14 +150,6 @@ def delete_book(book_id):
 
     return jsonify({"message": "Book deleted successfully"}), 200
 
-
-# =========================
-# Search (novo)
-# =========================
-
-# GET /api/v1/books/search?field=title&q=abc
-# Retorna todos os matches: { items, total }
-# Obs: mais antigos primeiro => ORDER BY id (ASC)
 @app.route("/api/v1/books/search", methods=["GET"])
 def search_books():
     field = (request.args.get("field") or "title").strip().lower()
@@ -221,11 +186,6 @@ def search_books():
     items = [row_to_book_basic(r) for r in rows]
     return jsonify({"items": items, "total": total})
 
-
-# =========================
-# Legacy endpoints (mantidos)
-# =========================
-
 @app.route("/api/v1/books/author/<author_slug>", methods=["GET"])
 def books_by_author(author_slug):
     return jsonify(get_books_by_author_name(author_slug))
@@ -244,11 +204,6 @@ def books_by_subject_slug(subject):
 @app.route("/api/v1/authors", methods=["GET"])
 def get_all_authors():
     return jsonify(get_authors())
-
-
-# =========================
-# Legacy helpers
-# =========================
 
 def get_authors():
     conn = get_connection()
