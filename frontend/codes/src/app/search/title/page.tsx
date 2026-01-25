@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { listBooks } from "@/services/api";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
   Table,
@@ -37,12 +37,14 @@ export default async function Page({
     titleQuery
   )}&page=${page}&limit=${limit}`;
 
+  const basePath = `/search/title?title=${encodeURIComponent(titleQuery)}`;
+
   return (
     <>
       <header className="flex items-center justify-between">
         <h1 className="text-2xl font-semibold">Search by title</h1>
         <Button asChild variant="secondary">
-          <Link href="/">Back</Link>
+          <Link href={`/?page=${page}&limit=${limit}`}>Back</Link>
         </Button>
       </header>
 
@@ -112,7 +114,7 @@ export default async function Page({
               page={page}
               limit={limit}
               total={total}
-              basePath={`/search/title?title=${encodeURIComponent(titleQuery)}`}
+              basePath={basePath}
             />
           </CardContent>
         </Card>

@@ -10,11 +10,16 @@ export default function PaginationControls({
   page: number;
   limit: number;
   total: number;
-  basePath: string; // "/" ou "/search/title" etc
+  basePath: string; // "/" OU "/search/title?title=abc"
 }) {
   const lastPage = Math.max(1, Math.ceil(total / limit));
   const prevPage = page <= 1 ? lastPage : page - 1;
   const nextPage = page >= lastPage ? 1 : page + 1;
+
+  const sep = basePath.includes("?") ? "&" : "?";
+
+  const prevHref = `${basePath}${sep}page=${prevPage}&limit=${limit}`;
+  const nextHref = `${basePath}${sep}page=${nextPage}&limit=${limit}`;
 
   return (
     <div className="flex items-center justify-between mt-2">
@@ -24,11 +29,11 @@ export default function PaginationControls({
 
       <div className="flex gap-2">
         <Button asChild variant="secondary">
-          <Link href={`${basePath}?page=${prevPage}&limit=${limit}`}>Prev</Link>
+          <Link href={prevHref}>Prev</Link>
         </Button>
 
         <Button asChild variant="secondary">
-          <Link href={`${basePath}?page=${nextPage}&limit=${limit}`}>Next</Link>
+          <Link href={nextHref}>Next</Link>
         </Button>
       </div>
     </div>

@@ -2,8 +2,6 @@ import Link from "next/link";
 import { listBooks } from "@/services/api";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import DeleteBookForm from "@/components/DeleteBookForm";
-import PaginationControls from "@/components/PaginationControls";
 import {
   Table,
   TableBody,
@@ -14,6 +12,8 @@ import {
 } from "@/components/ui/table";
 import { Search, Plus } from "lucide-react";
 
+import DeleteBookForm from "@/components/DeleteBookForm";
+import PaginationControls from "@/components/PaginationControls";
 
 type Props = {
   searchParams?: { page?: string; limit?: string };
@@ -30,22 +30,40 @@ export default async function Page({ searchParams }: Props) {
   return (
     <>
       <header className="ml-10 flex gap-7">
-        <Button asChild className="bg-red-600 hover:bg-blue-700 rounded-t-lg rounded-b-none">
-          <Link href="/search/title" className="flex items-center gap-2">
+        <Button
+          asChild
+          className="bg-red-600 hover:bg-blue-700 rounded-t-lg rounded-b-none"
+        >
+          <Link
+            href={`/search/title?page=1&limit=${limit}`}
+            className="flex items-center gap-2"
+          >
             <Search size={18} />
             Search by title
           </Link>
         </Button>
 
-        <Button asChild className="bg-red-600 hover:bg-blue-700 rounded-t-lg rounded-b-none">
-          <Link href="/search/author" className="flex items-center gap-2">
+        <Button
+          asChild
+          className="bg-red-600 hover:bg-blue-700 rounded-t-lg rounded-b-none"
+        >
+          <Link
+            href={`/search/author?page=1&limit=${limit}`}
+            className="flex items-center gap-2"
+          >
             <Search size={18} />
             Search by author
           </Link>
         </Button>
 
-        <Button asChild className="bg-red-600 hover:bg-blue-700 rounded-t-lg rounded-b-none">
-          <Link href="/search/create" className="flex items-center gap-2">
+        <Button
+          asChild
+          className="bg-red-600 hover:bg-blue-700 rounded-t-lg rounded-b-none"
+        >
+          <Link
+            href={`/search/create?page=${page}&limit=${limit}`}
+            className="flex items-center gap-2"
+          >
             <Plus size={18} />
             Create book
           </Link>

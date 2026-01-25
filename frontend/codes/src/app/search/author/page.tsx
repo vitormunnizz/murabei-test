@@ -37,12 +37,14 @@ export default async function Page({
     authorQuery
   )}&page=${page}&limit=${limit}`;
 
+  const basePath = `/search/author?author=${encodeURIComponent(authorQuery)}`;
+
   return (
     <>
       <header className="flex items-center justify-between">
         <h1 className="text-2xl font-semibold">Search by author</h1>
         <Button asChild variant="secondary">
-          <Link href="/">Back</Link>
+          <Link href={`/?page=${page}&limit=${limit}`}>Back</Link>
         </Button>
       </header>
 
@@ -112,7 +114,7 @@ export default async function Page({
               page={page}
               limit={limit}
               total={total}
-              basePath={`/search/author?author=${encodeURIComponent(authorQuery)}`}
+              basePath={basePath}
             />
           </CardContent>
         </Card>

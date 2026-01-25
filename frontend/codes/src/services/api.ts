@@ -15,8 +15,22 @@ export async function listBooks(page = 1, limit = 10): Promise<BooksResponse> {
   const res = await fetch(`${API_BASE}/api/v1/books?page=${page}&limit=${limit}`, {
     cache: "no-store",
   });
+
   if (!res.ok) throw new Error("Failed to fetch books");
-  return res.json();
+
+  const data = await res.json();
+
+  // Backend antigo: retorna Book[]
+  if (Array.isArray(data)) {
+    return { items: data as Book[], total: data.length };
+  }
+
+  // Backend novo: retorna { items, total }
+  if (data && Array.isArray(data.items) && typeof data.total === "number") {
+    return data as BooksResponse;
+  }
+
+  throw new Error("Unexpected response format from /api/v1/books");
 }
 
 export async function createBook(book: {
