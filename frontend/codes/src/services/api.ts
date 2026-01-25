@@ -2,35 +2,15 @@ const API_BASE =
   process.env.NEXT_PUBLIC_API_URL ??
   process.env.NEXT_APP_API_URL;
 
-export type Book = {
-  id: number;
-  title: string;
-  author: string;
-  biography?: string;
-};
-
+export type Book = { id: number; title: string; author: string; biography?: string | null };
 export type BooksResponse = { items: Book[]; total: number };
 
 export async function listBooks(page = 1, limit = 10): Promise<BooksResponse> {
   const res = await fetch(`${API_BASE}/api/v1/books?page=${page}&limit=${limit}`, {
     cache: "no-store",
   });
-
   if (!res.ok) throw new Error("Failed to fetch books");
-
-  const data = await res.json();
-
-  // Backend antigo: retorna Book[]
-  if (Array.isArray(data)) {
-    return { items: data as Book[], total: data.length };
-  }
-
-  // Backend novo: retorna { items, total }
-  if (data && Array.isArray(data.items) && typeof data.total === "number") {
-    return data as BooksResponse;
-  }
-
-  throw new Error("Unexpected response format from /api/v1/books");
+  return res.json();
 }
 
 export async function createBook(book: {
@@ -66,4 +46,17 @@ export async function deleteBook(id: number) {
   });
 
   if (!response.ok) throw new Error(`API error ${response.status}`);
+}
+
+export async function searchBooks(
+  field: "title" | "author",
+  q: string
+): Promise<{ items: any[]; total: number }> {
+  const res = await fetch(
+    `${API_BASE}/api/v1/books/search?field=${field}&q=${encodeURIComponent(q)}`,
+    { cache: "no-store" }
+  );
+
+  if (!res.ok) throw new Error("Failed to search books");
+  return res.json();
 }

@@ -25,6 +25,7 @@ export default async function Page({ searchParams }: Props) {
 
   const { items: books, total } = await listBooks(page, limit);
 
+
   const redirectTo = `/?page=${page}&limit=${limit}`;
 
   return (
@@ -105,12 +106,8 @@ export default async function Page({ searchParams }: Props) {
               </TableBody>
             </Table>
 
-            <PaginationControls
-              page={page}
-              limit={limit}
-              total={total}
-              basePath="/"
-            />
+            <PaginationControls page={page} limit={limit} total={total} basePath="/" />
+
           </CardContent>
         </Card>
       </main>
