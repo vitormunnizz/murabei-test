@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createBook } from "@/services/api";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -23,7 +24,7 @@ export default async function Page() {
   }
 
   return (
-    <div className="space-y-6">
+    <>
       <header className="flex items-center justify-between">
         <h1 className="text-2xl font-semibold">Create book</h1>
 
@@ -40,17 +41,17 @@ export default async function Page() {
         <CardContent className="space-y-4">
           <form action={onCreate} className="space-y-4">
             <div className="grid gap-2">
-              <label className="text-sm font-medium">Title</label>
+              <Label className="text-sm font-medium">Title</Label>
               <Input name="title" placeholder="e.g. Clean Code" />
             </div>
 
             <div className="grid gap-2">
-              <label className="text-sm font-medium">Author</label>
+              <Label className="text-sm font-medium">Author</Label>
               <Input name="author" placeholder="e.g. Robert C. Martin" />
             </div>
 
             <div className="grid gap-2">
-              <label className="text-sm font-medium">Biography</label>
+              <Label className="text-sm font-medium">Biography</Label>
               <Input name="biography" placeholder="Short author biography (optional)" />
             </div>
 
@@ -58,6 +59,6 @@ export default async function Page() {
           </form>
         </CardContent>
       </Card>
-    </div>
+    </>
   );
 }

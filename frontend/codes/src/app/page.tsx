@@ -4,12 +4,26 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Search, Plus } from "lucide-react";
+import { redirect } from "next/navigation";
+import { deleteBook } from "@/services/api";
+
 
 export default async function Page() {
   const books = await listBooks();
 
+  async function onDelete(formData: FormData) {
+    "use server";
+
+    const id = Number(formData.get("id"));
+    if (!id) return;
+
+    await deleteBook(id);
+
+    redirect("/");
+  }
+
   return (
-    <div>
+    <>
       <header className="ml-10 flex gap-7">
         <Button asChild className="bg-red-600 hover:bg-blue-700 rounded-t-lg rounded-b-none">
           <Link href="/search/title" className="flex items-center gap-2">
@@ -52,9 +66,10 @@ export default async function Page() {
                     <TableCell>{x.title}</TableCell>
                     <TableCell>{x.author}</TableCell>
                     <TableCell className="text-right">
-                      <Button className="text-xs" variant="destructive">
-                        <Link href={`/delete/${x.id}`}>Delete</Link>
-                      </Button>
+                      <form action={onDelete}>
+                        <input type="hidden" name="id" value={x.id} />
+                        <Button variant="destructive" type="submit">Delete</Button>
+                      </form>
                     </TableCell>
                   </TableRow>
                 ))}
@@ -71,6 +86,6 @@ export default async function Page() {
           </CardContent>
         </Card>
       </main>
-    </div>
+    </>
   );
 }

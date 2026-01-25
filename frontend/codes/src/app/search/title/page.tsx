@@ -23,7 +23,7 @@ export default async function Page({
     : [];
 
   return (
-    <div className="space-y-6">
+    <>
       <header className="flex items-center justify-between">
         <h1 className="text-2xl font-semibold">Search by title</h1>
         <Button asChild variant="secondary">
@@ -93,6 +93,6 @@ export default async function Page({
           </CardContent>
         </Card>
       </main>
-    </div>
+    </>
   );
 }

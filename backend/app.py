@@ -230,6 +230,24 @@ def create_new_book(book_data):
     # Return a message to the user
     return {'message': 'Book created successfully.'}, 201
 
+@app.route("/api/v1/books/<int:book_id>", methods=["DELETE"])
+def delete_book(book_id):
+    conn = sqlite3.connect("db.sqlite")
+    cursor = conn.cursor()
+
+    # verifica se existe
+    cursor.execute("SELECT id FROM book WHERE id = ?;", (book_id,))
+    row = cursor.fetchone()
+    if row is None:
+        conn.close()
+        return jsonify({"error": "Book not found"}), 404
+
+    cursor.execute("DELETE FROM book WHERE id = ?;", (book_id,))
+    conn.commit()
+    conn.close()
+
+    return jsonify({"message": "Book deleted successfully"}), 200
+
 
 # # GET /api/v1/books
 # @app.route("/api/v1/books", methods=["GET"])

@@ -44,3 +44,12 @@ export async function createBook(book: {
 
   return response.json();
 }
+
+export async function deleteBook(id: number) {
+
+  const response = await fetch(`${API_BASE}/api/v1/books/${id}`, {
+    method: "DELETE",
+  });
+
+  if (!response.ok) throw new Error(`API error ${response.status}`);
+}
