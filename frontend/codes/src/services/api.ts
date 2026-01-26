@@ -1,7 +1,7 @@
-const API_BASE =
-  process.env.NEXT_PUBLIC_API_URL ??
-  process.env.NEXT_APP_API_URL ??
-  "http://localhost:5000";
+function getBaseUrl() {
+  if (typeof window !== "undefined") return "";
+  return process.env.NEXT_INTERNAL_URL || "http://localhost:3000";
+}
 
 export type Book = {
   id: number;
@@ -26,19 +26,32 @@ export type CreateBookResponse = {
   id: number;
 };
 
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const url = `${getBaseUrl()}${path}`;
+  const res = await fetch(url, init);
+
+  if (!res.ok) {
+    const text = await res.text().catch(() => "");
+    throw new Error(`API error ${res.status}${text ? ` - ${text}` : ""}`);
+  }
+
+  // alguns endpoints (DELETE) podem não retornar body
+  if (res.status === 204) return undefined as T;
+
+  return (await res.json()) as T;
+}
+
 export async function listBooks(page = 1, limit = 10): Promise<BooksResponse> {
-  const res = await fetch(
-    `${API_BASE}/api/v1/books?page=${page}&limit=${limit}`,
+  return request<BooksResponse>(
+    `/api/v1/books?page=${page}&limit=${limit}`,
     { cache: "no-store" }
   );
-  if (!res.ok) throw new Error("Failed to fetch books");
-  return res.json();
 }
 
 export async function createBook(
   book: CreateBookInput
 ): Promise<CreateBookResponse> {
-  const response = await fetch(`${API_BASE}/api/v1/books`, {
+  return request<CreateBookResponse>(`/api/v1/books`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -47,32 +60,20 @@ export async function createBook(
       biography: book.biography ?? null,
     }),
   });
-
-  if (!response.ok) {
-    throw new Error(`API error ${response.status}`);
-  }
-
-  return response.json();
 }
 
 export async function deleteBook(id: number): Promise<void> {
-  const response = await fetch(`${API_BASE}/api/v1/books/${id}`, {
+  await request<void>(`/api/v1/books/${id}`, {
     method: "DELETE",
   });
-
-  if (!response.ok) throw new Error(`API error ${response.status}`);
 }
 
 export async function searchBooks(
   field: "title" | "author",
   q: string
 ): Promise<BooksResponse> {
-  const res = await fetch(
-    `${API_BASE}/api/v1/books/search?field=${field}&q=${encodeURIComponent(q)}`,
+  return request<BooksResponse>(
+    `/api/v1/books/search?field=${field}&q=${encodeURIComponent(q)}`,
     { cache: "no-store" }
   );
-
-  if (!res.ok) throw new Error("Failed to search books");
-
-  return res.json();
 }
