@@ -126,8 +126,6 @@ Tests use a temporary copy of the SQLite database, so your original `db.sqlite` 
 
 ## 💻 Frontend (Next.js)
 
-> The Next.js project is inside `frontend/codes`.
-
 ### Technologies
 
 * Next.js (App Router)
@@ -152,7 +150,27 @@ http://localhost:3000
 
 ## 🐳 Docker
 
-### Backend (Docker)
+### Running with Docker Compose (recommended)
+
+The project is primarily designed to run using **Docker Compose**, which starts both backend and frontend services together.
+
+```bash
+cd _docker-compose
+docker compose up --build
+````
+
+After startup:
+
+* Frontend: `http://localhost:3000`
+* Backend API: `http://localhost:5000`
+
+---
+
+### Running services individually (optional)
+
+The backend and frontend can also be built and run separately if needed.
+
+#### Backend (Docker)
 
 ```bash
 cd backend
@@ -160,7 +178,7 @@ docker build -t books-backend .
 docker run -p 5000:5000 books-backend
 ```
 
-### Frontend (Docker)
+#### Frontend (Docker)
 
 ```bash
 cd frontend
@@ -168,11 +186,3 @@ docker build -t books-frontend .
 docker run -p 3000:3000 books-frontend
 ```
 
-## 🧩 Docker Compose (optional)
-
-A compose setup exists inside `_docker-compose/`.
-
-```bash
-cd _docker-compose
-docker compose up --build
-```
