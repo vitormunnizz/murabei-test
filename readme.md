@@ -4,8 +4,6 @@ A simple full-stack application for managing books, demonstrating CRUD operation
 
 The project allows users to list, search, create, and delete books through a web interface backed by a REST API.
 
----
-
 ## ✨ Features
 
 - List books with pagination
@@ -51,7 +49,7 @@ The project allows users to list, search, create, and delete books through a web
 
 Main page displaying the list of books, pagination controls, and delete actions.
 
-![Books list with pagination](./screenshots/books-list.png)
+<img width="1772" height="743" alt="home" src="https://github.com/user-attachments/assets/a2632467-d1df-48bd-9837-bfae654e2f43" />
 
 ---
 
@@ -59,7 +57,7 @@ Main page displaying the list of books, pagination controls, and delete actions.
 
 Search interface to find books by part of the title.
 
-![Search by title](./screenshots/search-by-title.png)
+<img width="1772" height="743" alt="home" src="https://github.com/user-attachments/assets/6aa1d56b-5203-4f84-a507-1cafa9a4d83a" />
 
 ---
 
@@ -67,7 +65,7 @@ Search interface to find books by part of the title.
 
 Search interface to find books by part of the author name.
 
-![Search by author](./screenshots/search-by-author.png)
+<img width="1765" height="917" alt="author" src="https://github.com/user-attachments/assets/2dbb77cb-ed7e-4556-ac50-26fa98a768ca" />
 
 ---
 
@@ -75,7 +73,7 @@ Search interface to find books by part of the author name.
 
 Form used to create a new book entry.
 
-![Create book](./screenshots/create-book.png)
+<img width="1769" height="456" alt="create" src="https://github.com/user-attachments/assets/e2e06af3-a84f-4e37-b810-c124fa056ff4" />
 
 ## ⚙️ Backend (Flask API)
 
