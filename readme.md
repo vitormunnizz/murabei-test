@@ -1,7 +1,29 @@
 # Books Management Application
 
-A simple full-stack application for managing books, demonstrating CRUD operations, search, pagination, and API integration using **Flask** and **Next.js**.
-The project allows users to list, search, create, and delete books through a web interface backed by a REST API. The system is available and can be accessed publicly at the following address: **[http://164.90.141.162:3000](http://164.90.141.162:3000)**
+A simple full-stack application for managing books, designed primarily for testing, learning, and demonstration purposes. The project showcases a complete CRUD workflow, search, pagination, automated tests, and containerized deployment using Flask, Next.js, and Docker. The application allows users to list, search, create, and delete books through a web interface backed by a RESTful API.
+
+## 🌐 Live Demo (Testing Environment)
+
+The system is publicly available for **testing and evaluation** at:
+
+👉 **[http://164.90.141.162:3000](http://164.90.141.162:3000)**
+
+## ☁️ Deployment Details
+
+The application is deployed on **DigitalOcean** using a lightweight virtual machine (Droplet), suitable for testing and proof-of-concept workloads.
+
+**Infrastructure:**
+
+* Provider: **DigitalOcean**
+* Machine Type: Droplet
+* RAM: **512 MB**
+* CPU: **1 vCPU**
+* Disk: **10 GB SSD**
+* Network Transfer: **500 GB / month**
+* Operating System: Linux
+* Deployment: **Docker & Docker Compose**
+
+This setup demonstrates that the application can run reliably even on **minimal cloud resources**, making it cost-effective and easy to scale if needed.
 
 ## ✨ Features
 
