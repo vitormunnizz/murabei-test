@@ -10,7 +10,7 @@ export default function PaginationControls({
   page: number;
   limit: number;
   total: number;
-  basePath: string; // "/" ou "/search/title?title=abc"
+  basePath: string;
 }) {
   const lastPage = Math.max(1, Math.ceil(total / limit));
   const prevPage = page <= 1 ? lastPage : page - 1;

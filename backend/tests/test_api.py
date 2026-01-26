@@ -8,7 +8,7 @@ import pytest
 
 def load_app_module(app_py_path: Path):
     """
-    Importa o módulo app.py pelo caminho absoluto (não depende de PYTHONPATH/workdir).
+    Imports the app.py module using its absolute path (does not rely on PYTHONPATH/workdir).
     """
     spec = importlib.util.spec_from_file_location("app_module", str(app_py_path))
     module = importlib.util.module_from_spec(spec)
@@ -20,8 +20,8 @@ def load_app_module(app_py_path: Path):
 @pytest.fixture()
 def client(tmp_path, monkeypatch):
     """
-    Cada teste usa uma cópia do db.sqlite em um caminho temporário,
-    para não afetar seu banco real.
+    Each test uses a copy of db.sqlite in a temporary path,
+    so it doesn't affect your real database.
     """
     # backend/tests/test_api.py -> backend/
     backend_dir = Path(__file__).resolve().parents[1]
@@ -30,10 +30,10 @@ def client(tmp_path, monkeypatch):
 
     shutil.copy(src_db, test_db)
 
-    # Faz o app usar esse DB temporário (depende do seu get_connection ler DB_PATH)
+    # Makes the app use this temporary DB (depends on get_connection reading DB_PATH)
     monkeypatch.setenv("DB_PATH", str(test_db))
 
-    # Carrega app.py pelo caminho
+    # Loads app.py from its path
     app_py = backend_dir / "app.py"
     app_module = load_app_module(app_py)
 
@@ -41,6 +41,7 @@ def client(tmp_path, monkeypatch):
 
 
 def test_list_books_returns_items_and_total(client):
+    # Basic list endpoint should return items and total
     res = client.get("/api/v1/books?page=1&limit=10")
     assert res.status_code == 200
 
@@ -54,6 +55,7 @@ def test_list_books_returns_items_and_total(client):
 
 
 def test_list_books_pagination_changes_items(client):
+    # Pagination should return different items across pages
     r1 = client.get("/api/v1/books?page=1&limit=5").get_json()["items"]
     r2 = client.get("/api/v1/books?page=2&limit=5").get_json()["items"]
 
@@ -64,10 +66,11 @@ def test_list_books_pagination_changes_items(client):
 
 
 def test_create_book_generates_id_and_can_be_found(client):
+    # Creating a book should return a generated id and be searchable
     payload = {
-        "title": "Meu Livro de Teste Pytest",
-        "author": "Autor Pytest",
-        "biography": "bio teste",
+        "title": "My Pytest Test Book",
+        "author": "Pytest Author",
+        "biography": "test bio",
     }
 
     create = client.post("/api/v1/books", json=payload)
@@ -78,7 +81,7 @@ def test_create_book_generates_id_and_can_be_found(client):
     assert isinstance(created["id"], int)
 
     q = client.get(
-        "/api/v1/books/search?field=title&q=Meu%20Livro%20de%20Teste"
+        "/api/v1/books/search?field=title&q=My%20Pytest%20Test"
     ).get_json()
 
     assert q["total"] >= 1
@@ -86,7 +89,8 @@ def test_create_book_generates_id_and_can_be_found(client):
 
 
 def test_delete_book_removes_item(client):
-    payload = {"title": "Deletar Agora", "author": "Autor X", "biography": None}
+    # Deleting a book should remove it and return 404 if deleted again
+    payload = {"title": "Delete Now", "author": "Author X", "biography": None}
     create = client.post("/api/v1/books", json=payload).get_json()
     book_id = create["id"]
 
@@ -98,5 +102,6 @@ def test_delete_book_removes_item(client):
 
 
 def test_search_invalid_field_returns_400(client):
+    # Invalid search field should return 400
     res = client.get("/api/v1/books/search?field=publisher&q=abc")
     assert res.status_code == 400

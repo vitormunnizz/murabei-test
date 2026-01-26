@@ -27,15 +27,16 @@ export default function DeleteBookForm({ id, redirectTo }: Props) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
+  // Handles the book deletion process
   function handleDelete() {
     startTransition(async () => {
       try {
-        await deleteBook(id);
-        router.push(redirectTo);
-        router.refresh();
+        await deleteBook(id); // Calls API to delete the book
+        router.push(redirectTo); // Redirects after deletion
+        router.refresh(); // Refreshes the page data
       } catch (e) {
         console.error(e);
-        alert("Erro ao deletar. Tente novamente.");
+        alert("Error while deleting. Please try again.");
       }
     });
   }
@@ -50,20 +51,23 @@ export default function DeleteBookForm({ id, redirectTo }: Props) {
 
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Confirmar exclusão</AlertDialogTitle>
+          <AlertDialogTitle>Confirm deletion</AlertDialogTitle>
           <AlertDialogDescription>
-            Tem certeza que deseja deletar este livro?
+            Are you sure you want to delete this book?
           </AlertDialogDescription>
         </AlertDialogHeader>
 
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={isPending}>Cancelar</AlertDialogCancel>
+          <AlertDialogCancel disabled={isPending}>
+            Cancel
+          </AlertDialogCancel>
+
           <AlertDialogAction
             onClick={handleDelete}
             disabled={isPending}
             className="bg-red-600 hover:bg-red-700"
           >
-            {isPending ? "Deletando..." : "Sim, deletar"}
+            {isPending ? "Deleting..." : "Yes, delete"}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

@@ -18,7 +18,6 @@ export default async function Page({
     ? await searchBooks("title", titleQuery)
     : { items: [], total: 0 };
 
-  // se você quer manter redirect pós-delete com a busca
   const redirectTo = `/search/title?title=${encodeURIComponent(titleQuery)}`;
 
   return (

@@ -1,23 +1,19 @@
-# VCS / OS
 .git
 .gitignore
 .DS_Store
 Thumbs.db
 
-# Next/Node outputs (gerados automaticamente)
 codes/node_modules
 codes/.next
 codes/.turbo
 codes/out
 codes/coverage
 
-# Logs
 codes/npm-debug.log*
 codes/yarn-debug.log*
 codes/yarn-error.log*
 codes/pnpm-debug.log*
 
-# Env local (não versionar / não mandar pro build context)
 codes/.env
 codes/.env.*
 !codes/.env.example

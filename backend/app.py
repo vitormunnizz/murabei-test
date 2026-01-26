@@ -6,12 +6,13 @@ import os
 app = Flask(__name__)
 CORS(app)
 
+# Creates a database connection
 def get_connection():
     return sqlite3.connect(os.environ.get("DB_PATH", "db.sqlite"))
 
 
+# Fixes records with NULL ids by assigning incremental values
 def fix_null_ids():
-
     conn = get_connection()
     cur = conn.cursor()
 
@@ -29,14 +30,16 @@ def fix_null_ids():
     conn.close()
 
 
+# Returns the next available book id
 def next_book_id(cur):
     cur.execute("SELECT COALESCE(MAX(id), 0) + 1 FROM book WHERE id IS NOT NULL;")
     return cur.fetchone()[0]
 
 
+# Maps a basic book row to the API response format
 def row_to_book_basic(row):
     """
-    Mapeia a linha de (id, title, author, author_bio) -> dict esperado pelo FE.
+    Maps a row (id, title, author, author_bio) to the expected FE format.
     """
     return {
         "id": row[0],
@@ -46,8 +49,8 @@ def row_to_book_basic(row):
     }
 
 
+# Maps legacy full book rows to the original format
 def row_to_book_legacy_full(row):
-
     return {
         "id": row[0],
         "title": row[1],
@@ -59,18 +62,20 @@ def row_to_book_legacy_full(row):
     }
 
 
-# Corrige ids ao subir o app
+# Fixes invalid ids on app startup
 fix_null_ids()
+
 
 @app.route("/", methods=["GET"])
 def hello_world():
     return "Hello, World!"
 
+
 @app.route("/api/v1/books", methods=["GET"])
 def list_books():
     page = request.args.get("page", default=1, type=int)
 
-    # retrocompat: aceita limit OU page_size
+    # Backward compatibility: supports limit or page_size
     limit = request.args.get("limit", type=int)
     if limit is None:
         limit = request.args.get("page_size", default=10, type=int)
@@ -103,13 +108,14 @@ def list_books():
     items = [row_to_book_basic(r) for r in rows]
     return jsonify({"items": items, "total": total})
 
+
 @app.route("/api/v1/books", methods=["POST"])
 def create_book():
     book_data = request.get_json(force=True)
 
     title = (book_data.get("title") or "").strip()
     author = (book_data.get("author") or "").strip()
-    biography = book_data.get("biography")  # pode ser None/string
+    biography = book_data.get("biography")  # Can be None or string
 
     if not title or not author:
         return jsonify({"error": "title and author are required"}), 400
@@ -150,6 +156,7 @@ def delete_book(book_id):
 
     return jsonify({"message": "Book deleted successfully"}), 200
 
+
 @app.route("/api/v1/books/search", methods=["GET"])
 def search_books():
     field = (request.args.get("field") or "title").strip().lower()
@@ -166,11 +173,11 @@ def search_books():
     conn = get_connection()
     cur = conn.cursor()
 
-    # total
+    # Total count
     cur.execute(f"SELECT COUNT(*) FROM book WHERE {field} LIKE ?;", (like,))
     total = cur.fetchone()[0]
 
-    # items (todos)
+    # Items
     cur.execute(
         f"""
         SELECT id, title, author, author_bio
@@ -185,6 +192,7 @@ def search_books():
 
     items = [row_to_book_basic(r) for r in rows]
     return jsonify({"items": items, "total": total})
+
 
 @app.route("/api/v1/books/author/<author_slug>", methods=["GET"])
 def books_by_author(author_slug):
@@ -205,6 +213,8 @@ def books_by_subject_slug(subject):
 def get_all_authors():
     return jsonify(get_authors())
 
+
+# Retrieves all authors
 def get_authors():
     conn = get_connection()
     cur = conn.cursor()
@@ -220,6 +230,7 @@ def get_authors():
     return author_list
 
 
+# Returns books by author slug (legacy format)
 def get_books_by_author_name(author_slug):
     conn = get_connection()
     cur = conn.cursor()
@@ -228,10 +239,11 @@ def get_books_by_author_name(author_slug):
     books = cur.fetchall()
     conn.close()
 
-    # mantém o formato legacy original
+    # Keeps the original legacy format
     return [row_to_book_legacy_full(b) for b in books]
 
 
+# Returns all book subjects
 def get_books_subjects():
     conn = get_connection()
     cur = conn.cursor()
@@ -241,6 +253,7 @@ def get_books_subjects():
     return subjects
 
 
+# Returns books filtered by subject slug
 def get_books_by_subject_slug(subject):
     conn = get_connection()
     cur = conn.cursor()
