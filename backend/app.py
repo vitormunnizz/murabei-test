@@ -6,70 +6,13 @@ import os
 app = Flask(__name__)
 CORS(app)
 
-# Creates a database connection.
-def get_connection():
-    return sqlite3.connect(os.environ.get("DB_PATH", "db.sqlite"))
 
-
-# Fixes records with NULL ids by assigning incremental values.
-def fix_null_ids():
-    conn = get_connection()
-    cur = conn.cursor()
-
-    cur.execute("SELECT COALESCE(MAX(id), 0) FROM book WHERE id IS NOT NULL;")
-    max_id = cur.fetchone()[0] or 0
-
-    cur.execute("SELECT rowid FROM book WHERE id IS NULL;")
-    rows = cur.fetchall()
-
-    for (rowid,) in rows:
-        max_id += 1
-        cur.execute("UPDATE book SET id = ? WHERE rowid = ?;", (max_id, rowid))
-
-    conn.commit()
-    conn.close()
-
-
-# Returns the next available book id.
-def next_book_id(cur):
-    cur.execute("SELECT COALESCE(MAX(id), 0) + 1 FROM book WHERE id IS NOT NULL;")
-    return cur.fetchone()[0]
-
-
-# Maps a basic book row to the API response format.
-def row_to_book_basic(row):
-    return {
-        "id": row[0],
-        "title": row[1],
-        "author": row[2],
-        "biography": row[3],
-    }
-
-
-# Maps legacy book rows to the original response format.
-def row_to_book_legacy_full(row):
-    return {
-        "id": row[0],
-        "title": row[1],
-        "author": row[2],
-        "biography": row[4],
-        "authors": row[5],
-        "publisher": row[12],
-        "synopsis": row[21],
-    }
-
-
-# Fixes invalid ids on application startup.
-fix_null_ids()
-
-
-# Health check endpoint.
 @app.route("/", methods=["GET"])
 def hello_world():
     return "Hello, World!"
 
 
-# Book list endpoint with pagination.
+# GET /api/v1/books - returns a list of all books
 @app.route("/api/v1/books", methods=["GET"])
 def list_books():
     page = request.args.get("page", default=1, type=int)
@@ -108,7 +51,31 @@ def list_books():
     return jsonify({"items": items, "total": total})
 
 
-# Book creation endpoint.
+# GET /api/v1/books/author/<author> - returns a list of all books by the given author
+@app.route("/api/v1/books/author/<author_slug>", methods=["GET"])
+def books_by_author(author_slug):
+    return jsonify(get_books_by_author_name(author_slug))
+
+
+# GET /api/v1/books/subject/<subject_slug> - returns a list of all books by the given subject
+@app.route("/api/v1/books/subjects", methods=["GET"])
+def subjects_list():
+    return jsonify(get_books_subjects())
+
+
+# GET /api/v1/books/subjects/<subject_slug> - returns a list of books by the given subject
+@app.route("/api/v1/books/subjects/<subject>", methods=["GET"])
+def books_by_subject_slug(subject):
+    return jsonify(get_books_by_subject_slug(subject))
+
+
+# GET /api/v1/authors - returns a list of all authors
+@app.route("/api/v1/authors", methods=["GET"])
+def get_all_authors():
+    return jsonify(get_authors())
+
+
+# POST /api/v1/books - creates a new book
 @app.route("/api/v1/books", methods=["POST"])
 def create_book():
     book_data = request.get_json(force=True)
@@ -139,82 +106,9 @@ def create_book():
     return jsonify({"message": "Book created successfully", "id": book_id}), 201
 
 
-# Book deletion endpoint.
-@app.route("/api/v1/books/<int:book_id>", methods=["DELETE"])
-def delete_book(book_id):
-    conn = get_connection()
-    cur = conn.cursor()
-
-    cur.execute("SELECT id FROM book WHERE id = ?;", (book_id,))
-    if cur.fetchone() is None:
-        conn.close()
-        return jsonify({"error": "Book not found"}), 404
-
-    cur.execute("DELETE FROM book WHERE id = ?;", (book_id,))
-    conn.commit()
-    conn.close()
-
-    return jsonify({"message": "Book deleted successfully"}), 200
-
-
-# Book search endpoint by title or author.
-@app.route("/api/v1/books/search", methods=["GET"])
-def search_books():
-    field = (request.args.get("field") or "title").strip().lower()
-    q = (request.args.get("q") or "").strip()
-
-    if field not in ("title", "author"):
-        return jsonify({"error": "field must be 'title' or 'author'"}), 400
-
-    if not q:
-        return jsonify({"items": [], "total": 0})
-
-    like = f"%{q}%"
-
-    conn = get_connection()
-    cur = conn.cursor()
-
-    cur.execute(f"SELECT COUNT(*) FROM book WHERE {field} LIKE ?;", (like,))
-    total = cur.fetchone()[0]
-
-    cur.execute(
-        f"""
-        SELECT id, title, author, author_bio
-        FROM book
-        WHERE {field} LIKE ?
-        ORDER BY id;
-        """,
-        (like,),
-    )
-    rows = cur.fetchall()
-    conn.close()
-
-    items = [row_to_book_basic(r) for r in rows]
-    return jsonify({"items": items, "total": total})
-
-
-# Returns books by author slug.
-@app.route("/api/v1/books/author/<author_slug>", methods=["GET"])
-def books_by_author(author_slug):
-    return jsonify(get_books_by_author_name(author_slug))
-
-
-# Returns all book subjects.
-@app.route("/api/v1/books/subjects", methods=["GET"])
-def subjects_list():
-    return jsonify(get_books_subjects())
-
-
-# Returns books filtered by subject.
-@app.route("/api/v1/books/subjects/<subject>", methods=["GET"])
-def books_by_subject_slug(subject):
-    return jsonify(get_books_by_subject_slug(subject))
-
-
-# Returns all authors.
-@app.route("/api/v1/authors", methods=["GET"])
-def get_all_authors():
-    return jsonify(get_authors())
+# Creates a database connection.
+def get_connection():
+    return sqlite3.connect(os.environ.get("DB_PATH", "db.sqlite"))
 
 
 # Retrieves all authors from the database.
@@ -279,3 +173,112 @@ def get_books_by_subject_slug(subject):
         }
         for b in books
     ]
+
+
+# Maps a basic book row to the API response format.
+def row_to_book_basic(row):
+    return {
+        "id": row[0],
+        "title": row[1],
+        "author": row[2],
+        "biography": row[3],
+    }
+
+
+# Maps legacy book rows to the original response format.
+def row_to_book_legacy_full(row):
+    return {
+        "id": row[0],
+        "title": row[1],
+        "author": row[2],
+        "biography": row[4],
+        "authors": row[5],
+        "publisher": row[12],
+        "synopsis": row[21],
+    }
+
+
+# Returns the next available book id.
+def next_book_id(cur):
+    cur.execute("SELECT COALESCE(MAX(id), 0) + 1 FROM book WHERE id IS NOT NULL;")
+    return cur.fetchone()[0]
+
+
+# --- Not present in the original file (kept at the end) ---
+
+
+# Fixes records with NULL ids by assigning incremental values.
+def fix_null_ids():
+    conn = get_connection()
+    cur = conn.cursor()
+
+    cur.execute("SELECT COALESCE(MAX(id), 0) FROM book WHERE id IS NOT NULL;")
+    max_id = cur.fetchone()[0] or 0
+
+    cur.execute("SELECT rowid FROM book WHERE id IS NULL;")
+    rows = cur.fetchall()
+
+    for (rowid,) in rows:
+        max_id += 1
+        cur.execute("UPDATE book SET id = ? WHERE rowid = ?;", (max_id, rowid))
+
+    conn.commit()
+    conn.close()
+
+
+# Fixes invalid ids on application startup.
+fix_null_ids()
+
+
+# Book deletion endpoint.
+@app.route("/api/v1/books/<int:book_id>", methods=["DELETE"])
+def delete_book(book_id):
+    conn = get_connection()
+    cur = conn.cursor()
+
+    cur.execute("SELECT id FROM book WHERE id = ?;", (book_id,))
+    if cur.fetchone() is None:
+        conn.close()
+        return jsonify({"error": "Book not found"}), 404
+
+    cur.execute("DELETE FROM book WHERE id = ?;", (book_id,))
+    conn.commit()
+    conn.close()
+
+    return jsonify({"message": "Book deleted successfully"}), 200
+
+
+# Book search endpoint by title or author.
+@app.route("/api/v1/books/search", methods=["GET"])
+def search_books():
+    field = (request.args.get("field") or "title").strip().lower()
+    q = (request.args.get("q") or "").strip()
+
+    if field not in ("title", "author"):
+        return jsonify({"error": "field must be 'title' or 'author'"}), 400
+
+    if not q:
+        return jsonify({"items": [], "total": 0})
+
+    like = f"%{q}%"
+
+    conn = get_connection()
+    cur = conn.cursor()
+
+    cur.execute(f"SELECT COUNT(*) FROM book WHERE {field} LIKE ?;", (like,))
+    total = cur.fetchone()[0]
+
+    cur.execute(
+        f"""
+        SELECT id, title, author, author_bio
+        FROM book
+        WHERE {field} LIKE ?
+        ORDER BY id;
+        """,
+        (like,),
+    )
+    rows = cur.fetchall()
+    conn.close()
+
+    items = [row_to_book_basic(r) for r in rows]
+    return jsonify({"items": items, "total": total})
