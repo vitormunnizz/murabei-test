@@ -1,8 +1,7 @@
 # Books Management Application
 
 A simple full-stack application for managing books, demonstrating CRUD operations, search, pagination, and API integration using **Flask** and **Next.js**.
-
-The project allows users to list, search, create, and delete books through a web interface backed by a REST API.
+The project allows users to list, search, create, and delete books through a web interface backed by a REST API. The system is available and can be accessed publicly at the following address: **[http://164.90.141.162:3000](http://164.90.141.162:3000)**
 
 ## ✨ Features
 
